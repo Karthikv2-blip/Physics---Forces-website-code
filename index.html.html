@@ -1,0 +1,259 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AP Physics 1: Forces and Newton's Laws of Motion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .back-to-top {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: none;
+    }
+    .back-to-top.show {
+      display: block;
+    }
+    @media (max-width: 1080px) {
+      .custom-img {
+        width: 100% !important;
+        height: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <!-- Header -->
+  <header class="bg-blue-900 text-white py-4">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div class="flex items-center">
+        <img src="https://imgs.search.brave.com/gdicJXTAK_sfoDWG6jdwkHzdA_GmnGAUgI475bjKz04/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oaXN0/b3J5ZmFjdHMuY29t/L3dwLWNvbnRlbnQv/dXBsb2Fkcy9zaXRl/cy85LzIwMjUvMDYv/RmVhdC1IRi1Jc2Fh/Yy1OZXd0b3duLUFw/cGxlLVRyZWUuanBn" alt="AP Physics 1 Logo: Isaac Newton under apple tree illustration" class="h-12 mr-4">
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold">AP Physics 1: Forces and Newton's Laws of Motion</h1>
+      </div>
+      <nav class="hidden md:flex space-x-4">
+        <a href="#causes" class="hover:text-blue-300 transition text-sm lg:text-base">Causes</a>
+        <a href="#definition" class="hover:text-blue-300 transition text-sm lg:text-base">Definition</a>
+        <a href="#categories" class="hover:text-blue-300 transition text-sm lg:text-base">Categories</a>
+        <a href="#laws" class="hover:text-blue-300 transition text-sm lg:text-base">Laws</a>
+        <a href="#practice" class="hover:text-blue-300 transition text-sm lg:text-base">Practice</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation -->
+  <nav class="bg-blue-800 text-white py-2 md:hidden sticky top-0 z-10">
+    <div class="container mx-auto px-4 sm:px-6">
+      <select onchange="window.location.hash=this.value" class="w-full bg-blue-800 text-white border-none text-sm sm:text-base">
+        <option value="causes">Causes of Motion</option>
+        <option value="definition">Definition of a Force</option>
+        <option value="categories">Categories of Forces</option>
+        <option value="laws">Newton’s Laws</option>
+        <option value="practice">Practice Problems</option>
+      </select>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Causes of Motion -->
+    <section id="causes" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">💨 Causes of Motion</h2>
+        <img src="https://imgs.search.brave.com/dMMMv_RjV9D1NR5mxqFwg6zNnwYMLXk4BHcT4HiInMU/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTU3/NDgxMTEwL3Bob3Rv/L25ld3RvbnMtY3Jh/ZGxlLXNpdHRpbmct/b24tYS1yZWZsZWN0/aXZlLWRlc2suanBn/P3M9NjEyeDYxMiZ3/PTAmaz0yMCZjPUxF/Tk8xbjRQQTNNVlRz/RmRJSGNBQ0ZhYkNv/UEJnSkRKZ1FPaV80/a19QYm89" alt="Causes of motion illustration (Newton's Cradle)" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <p class="text-sm sm:text-base lg:text-lg">Motion occurs when a net force acts on an object. Pushes, pulls, gravity, and friction can all cause motion. An object accelerates only when the vector sum of forces on it is nonzero.</p>
+      </div>
+    </section>
+
+    <!-- Definition of a Force -->
+    <section id="definition" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">📘 Definition of a Force</h2>
+        <img src="https://thefactfactor.com/wp-content/uploads/2019/10/Force-01.png" alt="Definition of force illustration" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <p class="text-sm sm:text-base lg:text-lg">A force is a push or pull that can change an object’s motion. It is a vector (has both magnitude and direction) and is measured in newtons (N). \( 1\,\text{N} = 1\,\text{kg·m/s}^2 \).</p>
+      </div>
+    </section>
+
+    <!-- What Do Forces Do -->
+    <section id="effects" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">⚡ What Do Forces Do?</h2>
+        <img src="https://i.pinimg.com/236x/8b/d9/6d/8bd96d33754c1612d04591c03a022670.jpg" alt="Effects of force illustration" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <ul class="list-disc pl-6 text-sm sm:text-base lg:text-lg">
+          <li>Change the velocity of objects (speed up or slow down).</li>
+          <li>Change the direction of motion.</li>
+          <li>Cause deformation or rotation.</li>
+          <li>Maintain constant velocity when balanced (net force = 0).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Categories of Forces -->
+    <section id="categories" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">🧱 Categories of Forces</h2>
+        <img src="https://i.ytimg.com/vi/lIDqbQupyOQ/maxresdefault.jpg" alt="Categories of forces illustration" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <p class="text-sm sm:text-base lg:text-lg">Forces are either contact or long-range (field) forces:</p>
+        <ul class="list-disc pl-6 text-sm sm:text-base lg:text-lg">
+          <li><strong>Contact forces:</strong> Normal, friction, tension, applied, drag.</li>
+          <li><strong>Long-range forces:</strong> Gravity, electric, magnetic (AP1 focuses on gravity).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Catalogue of Forces -->
+    <section id="catalogue" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">📚 Catalogue of 9 Forces</h2>
+        <img src="https://media.gosciencegirls.com/wp-content/uploads/2021/05/Applied-Force.jpg" alt="Catalogue of forces illustration" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <ul class="list-disc pl-6 text-sm sm:text-base lg:text-lg">
+          <li>Gravitational — weight \( W = mg \)</li>
+          <li>Normal — perpendicular to surface</li>
+          <li>Friction — parallel to surface (static & kinetic)</li>
+          <li>Tension — along ropes/strings</li>
+          <li>Applied — external push or pull</li>
+          <li>Drag — opposes motion in a fluid</li>
+          <li>Spring — Hooke’s Law: \( F = -kx \)</li>
+          <li>Buoyant — upward force in fluids</li>
+          <li>Centripetal — net force for circular motion \( F_c = \frac{mv^2}{r} \)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Newton’s Laws -->
+    <section id="laws" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">📏 Newton’s Three Laws of Motion</h2>
+        <img src="https://imgs.search.brave.com/WXdu9UqOHeqyAOAjaUwY9zNDRBax8QmozXF-3T1bHoY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZWVrc2Zvcmdl/ZWtzLm9yZy93cC1j/b250ZW50L3VwbG9h/ZHMvMjAyNDAzMTQx/MjEzNTAvTmV3dG9u/cy1MYXctb2YtTW90/aW9uLnBuZw" alt="Newton’s laws of motion illustration" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <ul class="list-disc pl-6 text-sm sm:text-base lg:text-lg">
+          <li><strong>1st Law — Inertia:</strong> An object at rest or moving uniformly will stay that way unless a net external force acts on it.</li>
+          <li><strong>2nd Law — \( \sum F = ma \):</strong> The acceleration of an object is directly proportional to the net force and inversely proportional to its mass.</li>
+          <li><strong>3rd Law — Action–Reaction:</strong> For every force on an object, there’s an equal and opposite force exerted by it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Free-Body Diagrams -->
+    <section id="fbd" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">🧭 Free-Body Diagrams (FBDs)</h2>
+        <img src="https://math.etsu.edu/multicalc/prealpha/Chap1/Chap1-1/Example8FreeBody.jpg" alt="Free-body diagrams illustration" class="custom-img w-[1080px] h-[600px] max-w-full object-cover mb-4 rounded">
+        <p class="text-sm sm:text-base lg:text-lg">A free-body diagram shows all external forces acting on a single object. Each arrow represents one force vector. Rules:</p>
+        <ul class="list-disc pl-6 text-sm sm:text-base lg:text-lg">
+          <li>Draw the object as a box or dot.</li>
+          <li>Show each external force (e.g., weight, normal, tension).</li>
+          <li>Label magnitudes and directions clearly.</li>
+          <li>Include coordinate axes for components.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Practice Problems -->
+    <section id="practice" class="mb-12">
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-xl sm:text-2xl lg:text-3xl font-semibold text-blue-900 mb-4">🧩 Practice Problems</h2>
+        
+        <div class="mb-6">
+          <h3 class="text-lg sm:text-xl lg:text-2xl font-semibold text-blue-800 mb-2">🧩 Problem 1: The Hanging Block</h3>
+          <p class="text-sm sm:text-base lg:text-lg">A block of mass \( m = 4.0\,\text{kg} \) hangs motionless from a rope attached to the ceiling.</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Question:</strong> What is the tension in the rope?</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Solution:</strong></p>
+          <p class="text-sm sm:text-base lg:text-lg">Because the block is motionless, the net force is zero. Therefore, tension balances the weight:</p>
+          <p class="text-sm sm:text-base lg:text-lg">\[ T = mg \]</p>
+          <p class="text-sm sm:text-base lg:text-lg">\[ T = (4.0)(9.8) = 39.2\,\text{N} \]</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Answer:</strong> The tension is \( 39.2\,\text{N upward} \).</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Video Solution:</strong></p>
+          <div class="relative w-full" style="padding-bottom: 56.25%;">
+            <iframe src="https://www.youtube.com/embed/aS-GMAaOaxA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="absolute top-0 left-0 w-full h-full rounded"></iframe>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="text-lg sm:text-xl lg:text-2xl font-semibold text-blue-800 mb-2">🚗 Problem 2: Box on a Rough Surface</h3>
+          <p class="text-sm sm:text-base lg:text-lg">A box of mass \( m = 10.0\,\text{kg} \) is pushed with a horizontal force of \( F = 25\,\text{N} \) across a floor at constant speed.</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Question:</strong> What is the magnitude of the frictional force? Also find the normal force.</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Solution:</strong></p>
+          <p class="text-sm sm:text-base lg:text-lg">Constant speed means net force = 0 in the horizontal direction. Therefore, the frictional force equals the applied force in magnitude:</p>
+          <p class="text-sm sm:text-base lg:text-lg">\[ f = F = 25\,\text{N} \]</p>
+          <p class="text-sm sm:text-base lg:text-lg">In the vertical direction, the net force is also zero. The normal force balances the weight:</p>
+          <p class="text-sm sm:text-base lg:text-lg">\[ N = mg = (10.0)(9.8) = 98\,\text{N} \]</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Answer:</strong> The frictional force is \( 25\,\text{N opposite the motion} \), and the normal force is \( 98\,\text{N upward} \).</p>
+          <p class="text-sm sm:text-base lg:text-lg"><strong>Video Solution:</strong></p>
+          <div class="relative w-full" style="padding-bottom: 56.25%;">
+            <iframe src="https://www.youtube.com/embed/v2rPG_5UJ7o" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="absolute top-0 left-0 w-full h-full rounded"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Back to Top Button -->
+  <button class="back-to-top bg-blue-600 text-white px-4 py-2 rounded-full shadow-md hover:bg-blue-700 transition" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    Back to Top
+  </button>
+
+  <!-- Footer -->
+  <footer class="bg-blue-900 text-white py-4">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-sm sm:text-base">Created by Karthik Rani — AP Physics 1 Term 1 Forces Project</p>
+      <p class="text-sm sm:text-base">&copy; 2025 AP Physics 1: Forces and Newton's Laws of Motion. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Show/hide back-to-top button on scroll
+    window.addEventListener('scroll', () => {
+      const button = document.querySelector('.back-to-top');
+      if (window.scrollY > 300) {
+        button.classList.add('show');
+      } else {
+        button.classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>
